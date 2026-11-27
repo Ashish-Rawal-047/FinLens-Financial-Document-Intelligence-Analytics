@@ -1,0 +1,5 @@
+system_name,total_questions,answerable_questions,unanswerable_questions,answered_count,abstained_count,answer_coverage,numeric_accuracy,answered_numeric_accuracy,exact_match,numeric_tolerance_accuracy,hallucination_rate,abstention_precision,abstention_recall,retrieval_recall,mean_retrieval_latency_ms,mean_rerank_latency_ms,mean_generation_latency_ms,mean_verification_latency_ms,mean_end_to_end_latency_ms,p95_end_to_end_latency_ms,total_prompt_tokens,total_completion_tokens,total_tokens,total_estimated_cost_usd
+Dense Retrieval,60,48,12,29,31,0.4833,0.5208,0.8621,0.4167,0.5208,0.069,0.3871,1.0,0.7917,0.14,0.0,2.77,13.56,17.15,45.82,64429,2531,66960,
+BM25 Retrieval,60,48,12,35,25,0.5833,0.5625,0.7941,0.4792,0.5625,0.0286,0.44,0.9167,0.8542,0.5,0.0,3.4,16.84,21.55,55.3,71176,3033,74209,
+Hybrid Retrieval (RRF),60,48,12,36,24,0.6,0.6042,0.8286,0.5208,0.6042,0.0278,0.4583,0.9167,0.9167,0.59,0.0,2.89,15.94,20.15,45.86,72117,2922,75039,
+Hybrid + CrossEncoder Reranker,60,48,12,42,18,0.7,0.7292,0.8537,0.625,0.7292,0.0714,0.6111,0.9167,0.9792,0.7,103.83,4.06,22.4,132.0,179.66,81297,3008,84305,

@@ -1,0 +1,36 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables & secrets
+.env
+.env.local
+*.key
+
+# Processed vector indexes & uploaded runtime data
+data/processed/*
+!data/processed/.gitkeep
+data/raw/*.pdf
+data/raw/*.html
+!data/raw/sample_financial_report.html
+!data/raw/README.md
+!data/raw/.gitkeep
+
+# Logs and caches
+*.log
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

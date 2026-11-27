@@ -1,0 +1,148 @@
+{
+  "expected_calibration_error": 0.1435,
+  "brier_score": 0.1596,
+  "recommended_threshold": 0.65,
+  "bins": [
+    {
+      "bin_lower": 0.0,
+      "bin_upper": 0.2,
+      "count": 9,
+      "mean_confidence": 0.0,
+      "empirical_accuracy": 0.0
+    },
+    {
+      "bin_lower": 0.2,
+      "bin_upper": 0.4,
+      "count": 0,
+      "mean_confidence": 0.3,
+      "empirical_accuracy": 0.0
+    },
+    {
+      "bin_lower": 0.4,
+      "bin_upper": 0.6,
+      "count": 10,
+      "mean_confidence": 0.5316,
+      "empirical_accuracy": 0.0
+    },
+    {
+      "bin_lower": 0.6,
+      "bin_upper": 0.8,
+      "count": 31,
+      "mean_confidence": 0.6898,
+      "empirical_accuracy": 0.7742
+    },
+    {
+      "bin_lower": 0.8,
+      "bin_upper": 1.0,
+      "count": 10,
+      "mean_confidence": 0.9678,
+      "empirical_accuracy": 0.9
+    }
+  ],
+  "threshold_sweep": [
+    {
+      "threshold": 0.3,
+      "coverage": 0.85,
+      "answered_accuracy": 0.7292,
+      "overall_accuracy": 0.7292,
+      "abstention_precision": 1.0,
+      "abstention_recall": 0.75
+    },
+    {
+      "threshold": 0.35,
+      "coverage": 0.85,
+      "answered_accuracy": 0.7292,
+      "overall_accuracy": 0.7292,
+      "abstention_precision": 1.0,
+      "abstention_recall": 0.75
+    },
+    {
+      "threshold": 0.4,
+      "coverage": 0.85,
+      "answered_accuracy": 0.7292,
+      "overall_accuracy": 0.7292,
+      "abstention_precision": 1.0,
+      "abstention_recall": 0.75
+    },
+    {
+      "threshold": 0.45,
+      "coverage": 0.85,
+      "answered_accuracy": 0.7292,
+      "overall_accuracy": 0.7292,
+      "abstention_precision": 1.0,
+      "abstention_recall": 0.75
+    },
+    {
+      "threshold": 0.5,
+      "coverage": 0.8167,
+      "answered_accuracy": 0.7447,
+      "overall_accuracy": 0.7292,
+      "abstention_precision": 0.9091,
+      "abstention_recall": 0.8333
+    },
+    {
+      "threshold": 0.55,
+      "coverage": 0.7333,
+      "answered_accuracy": 0.814,
+      "overall_accuracy": 0.7292,
+      "abstention_precision": 0.6875,
+      "abstention_recall": 0.9167
+    },
+    {
+      "threshold": 0.6,
+      "coverage": 0.6833,
+      "answered_accuracy": 0.875,
+      "overall_accuracy": 0.7292,
+      "abstention_precision": 0.5789,
+      "abstention_recall": 0.9167
+    },
+    {
+      "threshold": 0.65,
+      "coverage": 0.65,
+      "answered_accuracy": 0.8947,
+      "overall_accuracy": 0.7083,
+      "abstention_precision": 0.5238,
+      "abstention_recall": 0.9167
+    },
+    {
+      "threshold": 0.7,
+      "coverage": 0.25,
+      "answered_accuracy": 0.8667,
+      "overall_accuracy": 0.2708,
+      "abstention_precision": 0.2667,
+      "abstention_recall": 1.0
+    },
+    {
+      "threshold": 0.75,
+      "coverage": 0.2167,
+      "answered_accuracy": 0.8462,
+      "overall_accuracy": 0.2292,
+      "abstention_precision": 0.2553,
+      "abstention_recall": 1.0
+    },
+    {
+      "threshold": 0.8,
+      "coverage": 0.1667,
+      "answered_accuracy": 0.9,
+      "overall_accuracy": 0.1875,
+      "abstention_precision": 0.24,
+      "abstention_recall": 1.0
+    },
+    {
+      "threshold": 0.85,
+      "coverage": 0.1667,
+      "answered_accuracy": 0.9,
+      "overall_accuracy": 0.1875,
+      "abstention_precision": 0.24,
+      "abstention_recall": 1.0
+    },
+    {
+      "threshold": 0.9,
+      "coverage": 0.1333,
+      "answered_accuracy": 0.875,
+      "overall_accuracy": 0.1458,
+      "abstention_precision": 0.2308,
+      "abstention_recall": 1.0
+    }
+  ]
+}

@@ -1,381 +1,62 @@
 # FinLens — Financial Document Intelligence & Analytics
 
-> A reliable RAG-based system for querying, analyzing, and validating information from long-context financial documents.
+> A reliability-oriented financial RAG platform implementing **Retrieve → Generate → Verify → Decide** to extract, cross-examine, and verify numerical claims from SEC filings and financial reports.
+
+---
 
 ## Overview
 
-**FinLens** is a financial document intelligence platform designed to answer questions over documents such as SEC filings, annual reports, and financial statements while reducing numerical hallucinations.
+**FinLens** is an end-to-end financial document intelligence platform built to answer complex questions over SEC Form 10-K/10-Q filings, annual reports, and financial statements while actively preventing and measuring numerical hallucinations.
 
-Unlike a standard RAG chatbot, FinLens focuses on **measuring and improving answer reliability**. The system retrieves relevant evidence, generates an answer, verifies numerical claims against the source documents, and can abstain when the retrieved evidence is insufficient.
+Conventional RAG chatbots optimize for fluent text generation (`Retrieve → Generate`). FinLens prioritizes **measurable answer reliability** (`Retrieve → Generate → Verify → Decide`): it preserves tabular structure during ingestion, combines semantic and lexical search with cross-encoder reranking, decomposes multi-hop financial queries, deterministically verifies extracted numbers, units, reporting periods, and Python-recomputed arithmetic against retrieved source tables, and abstains when evidence is insufficient or contradictory.
 
-The project combines **information retrieval, NLP/LLMs, data analytics, and evaluation** into a single end-to-end pipeline.
+---
 
 ## Key Features
 
-* 📄 **Financial Document Processing**
-
-  * Parse SEC filings and financial reports
-  * Handle long-context documents
-  * Table-aware document chunking
-
-* 🔎 **Hybrid Retrieval**
-
-  * Dense vector retrieval for semantic similarity
-  * BM25 for keyword and exact-term matching
-  * Configurable retrieval pipeline
-
-* 🧠 **Query Decomposition**
-
-  * Break complex multi-hop questions into smaller retrieval queries
-  * Improve retrieval for questions requiring multiple pieces of evidence
-
-* 🎯 **Re-ranking**
-
-  * Re-rank retrieved passages based on query relevance
-  * Improve the quality of context provided to the LLM
-
-* 🛡️ **Numeric Grounding**
-
-  * Identify numerical claims in generated answers
-  * Verify numbers against retrieved source spans
-  * Detect unsupported or inconsistent financial figures
-
-* 🚫 **Confidence-Aware Abstention**
-
-  * Estimate whether an answer has sufficient supporting evidence
-  * Abstain when confidence is too low rather than generating an unreliable answer
-
-* 📊 **Hallucination Evaluation**
-
-  * Numeric accuracy
-  * Exact-match / tolerance-based accuracy
-  * Hallucination rate
-  * Abstention precision and recall
-  * Retrieval and generation error analysis
-
-* ⚡ **Production-Oriented API**
-
-  * FastAPI inference service
-  * Latency logging
-  * Token/cost tracking
-  * Support for caching and batching
+- **Financial Document Ingestion (`ingestion/`)**: Parses PDF (`pdfplumber`, `PyMuPDF`), HTML/SEC EDGAR inline-XBRL (`BeautifulSoup`, `lxml`), and plain text filings while tracking document IDs, company names, filing types, fiscal years, page numbers, and section headers.
+- **Table-Aware Extraction & Chunking (`ingestion/table_extractor.py`, `ingestion/chunker.py`)**: Expands `colspan`/`rowspan`, coalesces split currency/percentage columns, parses parenthesized negatives (`$(321)` → `-321.0`), binds every value to its row label, reporting period, and unit banner, and supports five configurable chunking strategies (`fixed`, `recursive`, `section_aware`, `table_aware`, `metadata_aware`).
+- **Hybrid Retrieval & Cross-Encoder Reranking (`retrieval/`)**: Combines `FAISSVectorStore` (`all-MiniLM-L6-v2` dense embeddings) with financial-aware `BM25Retriever` (`rank-bm25`) via **Reciprocal Rank Fusion (RRF)**, followed by second-stage `CrossEncoder` reranking (`ms-marco-MiniLM-L-6-v2`, with a documented deterministic fallback when offline) and strict per-document isolation.
+- **Query Decomposition (`generation/query_decomposer.py`)**: Detects multi-year comparisons, percentage changes, and segment-level comparisons, decomposing complex queries into targeted sub-queries while leaving simple lookups untouched.
+- **Provider-Independent LLM Generation (`generation/`)**: Supports OpenAI, OpenRouter, Ollama, and OpenAI-compatible APIs via environment variables, plus a deterministic `local_fallback` extractive synthesizer for reproducible offline testing without paid API keys.
+- **Numeric Grounding & Verification Engine (`verification/`)**:
+  - Extracts currency, scale (`thousand`/`million`/`billion`/`trillion`), percentage, ratio (`x`), and per-share claims while filtering out reporting years, page numbers, and form codes (`10-K`).
+  - Normalizes quantities into canonical units (`$391.0 billion` == `USD 391,000 million`).
+  - Checks value, unit/currency compatibility, metric alignment, and reporting-period alignment.
+  - Independently recomputes percentage changes (`((new - old) / old) × 100`) and absolute deltas in Python.
+- **Confidence-Aware Abstention (`verification/confidence.py`, `verification/abstention.py`)**: Combines retrieval relevance, reranker score, keyword coverage, numeric verification score, source consistency, period alignment, and uncertainty penalties against a configurable threshold.
+- **Evaluation, Baselines, Ablations & Error Analysis (`evaluation/`)**: Implements 9 metrics, 3 baselines (`LLM Only`, `Standard RAG`, `Proposed FinLens`), 4 ablation experiments, calibration curves (ECE & Brier score), and structured failure taxonomy (`retrieval_failure`, `generation_hallucination`, `table_parsing_failure`, `abstention_error`).
+- **Production FastAPI Backend & Streamlit Dashboard (`api/`, `dashboard/`)**: Full REST API with Pydantic schemas, document upload/isolation, LRU caching, request IDs, latency/token telemetry, and an 11-section Streamlit dashboard.
 
 ---
 
 ## System Architecture
 
 ```text
-                ┌─────────────────────┐
-                │ Financial Documents │
-                │ 10-K / Reports      │
-                └──────────┬──────────┘
-                           │
-                           ▼
-                ┌─────────────────────┐
-                │ Document Parser     │
-                │ + Table Extraction  │
-                └──────────┬──────────┘
-                           │
-                           ▼
-                ┌─────────────────────┐
-                │ Table-Aware         │
-                │ Chunking            │
-                └──────────┬──────────┘
-                           │
-                           ▼
-             ┌────────────────────────────┐
-             │      Hybrid Retrieval      │
-             │                            │
-             │ Dense Retrieval + BM25     │
-             └────────────┬───────────────┘
-                          │
-                          ▼
-                ┌─────────────────────┐
-                │     Re-Ranker       │
-                └──────────┬──────────┘
-                           │
-                           ▼
-                ┌─────────────────────┐
-                │ Query Decomposition │
-                │   (when required)   │
-                └──────────┬──────────┘
-                           │
-                           ▼
-                ┌─────────────────────┐
-                │    LLM Generation   │
-                └──────────┬──────────┘
-                           │
-                           ▼
-                ┌─────────────────────┐
-                │ Numeric Grounding   │
-                │     Verifier        │
-                └──────────┬──────────┘
-                           │
-                           ▼
-                ┌─────────────────────┐
-                │  Confidence Gate    │
-                └───────┬─────┬───────┘
-                        │     │
-                  Confident   Low
-                        │     │
-                        ▼     ▼
-                     Answer  Abstain
-```
-
-## Problem Statement
-
-Financial documents contain large amounts of numerical and structured information.
-
-A conventional RAG system can retrieve relevant text and produce fluent answers, but it may still generate incorrect numbers due to:
-
-* Retrieval failures
-* Incorrect table interpretation
-* Context truncation
-* LLM arithmetic errors
-* Confusion between similar financial metrics
-* Unsupported numerical claims
-* Multi-hop reasoning failures
-
-For financial applications, a plausible-looking but incorrect number can be significantly more problematic than an explicit refusal to answer.
-
-FinLens therefore treats **answer reliability as a measurable engineering objective** rather than simply optimizing for fluent responses.
-
----
-
-## Example Questions
-
-FinLens is designed to handle questions such as:
-
-```text
-What was Apple's total revenue in 2024 compared with 2023?
-```
-
-```text
-What percentage did operating income change between 2023 and 2024?
-```
-
-```text
-Which segment contributed the largest increase in revenue,
-and by how much?
-```
-
-```text
-What was the company's free cash flow in 2024,
-and how did it compare with 2023?
-```
-
-For complex questions, the system can decompose the query into multiple retrieval steps before generating the final answer.
-
----
-
-## Evaluation Framework
-
-The core objective of FinLens is not simply:
-
-> "Can the model answer the question?"
-
-Instead, the project evaluates:
-
-> **"Can the system answer correctly, provide evidence for the answer, and recognize when it should not answer?"**
-
-### Metrics
-
-| Metric                     | Purpose                                                       |
-| -------------------------- | ------------------------------------------------------------- |
-| Numeric Accuracy           | Measures correctness of numerical answers                     |
-| Exact Match                | Measures exact answer agreement                               |
-| Numeric Tolerance Accuracy | Handles acceptable numerical differences                      |
-| Hallucination Rate         | Measures unsupported generated claims                         |
-| Abstention Precision       | Measures whether abstentions are justified                    |
-| Abstention Recall          | Measures how many unreliable questions are correctly rejected |
-| Retrieval Recall           | Measures whether required evidence was retrieved              |
-| Latency                    | Measures inference performance                                |
-| Token/Cost Usage           | Measures LLM inference efficiency                             |
-
----
-
-## Experimental Design
-
-### 1. Chunk Size Experiment
-
-Evaluate multiple chunk sizes to determine how document segmentation affects retrieval and answer quality.
-
-```text
-Small chunks
-     │
-     ├── Better precision
-     └── Less context
-
-Large chunks
-     │
-     ├── More context
-     └── Potentially lower retrieval precision
-```
-
-Compare:
-
-* Retrieval performance
-* Numeric accuracy
-* Hallucination rate
-* Latency
-
-### 2. Retriever Ablation
-
-Compare:
-
-```text
-Dense Retrieval
-      ↓
-Hybrid Retrieval
-      ↓
-Hybrid + Re-Ranker
-```
-
-Measure the impact of each component on retrieval and downstream answer quality.
-
-### 3. Hallucination Verifier Ablation
-
-Compare:
-
-```text
-RAG
-vs.
-RAG + Numeric Verifier
-vs.
-RAG + Numeric Verifier + Abstention
-```
-
-The goal is to quantify how much the verifier reduces unsupported numerical claims.
-
-### 4. Query Decomposition Ablation
-
-Compare performance on multi-hop questions:
-
-```text
-Standard RAG
-vs.
-RAG + Query Decomposition
-```
-
-This helps determine whether decomposition improves retrieval for questions requiring evidence from multiple sections or tables.
-
----
-
-## Error Analysis
-
-Every failed answer is categorized into one of three primary failure modes.
-
-### Retrieval Failure
-
-The required evidence was not retrieved.
-
-```text
 Question
-   ↓
-Relevant information exists
-   ↓
-Retriever fails
-   ↓
-LLM receives insufficient context
+   │
+   ▼
+Query Complexity Check & Decomposition (when multi-hop)
+   │
+   ▼
+Hybrid Retrieval (FAISS Dense + Financial BM25 + RRF)
+   │
+   ▼
+Cross-Encoder Re-Ranking (ms-marco-MiniLM-L-6-v2)
+   │
+   ▼
+Structured LLM Generation (with [evidence_id] citations)
+   │
+   ▼
+Numeric Claim Extraction → Unit Normalization → Evidence Grounding → Python Arithmetic Check
+   │
+   ▼
+Multi-Signal Confidence Gate
+   ├── Confident & Verified ──▶ Answer + Citations + Verification Report
+   └── Insufficient / Contradicted ──▶ Explicit Abstention + Reason
 ```
 
-### Generation Hallucination
-
-The correct evidence was retrieved, but the LLM generated an unsupported or incorrect claim.
-
-```text
-Question
-   ↓
-Correct evidence retrieved
-   ↓
-LLM generates incorrect number
-   ↓
-Verifier detects mismatch
-```
-
-### Table Parsing Failure
-
-The information exists in a table, but the parser incorrectly extracts or represents it.
-
-```text
-Financial Table
-      ↓
-Incorrect extraction
-      ↓
-Incorrect context
-      ↓
-Incorrect answer
-```
-
-This separation allows the system to distinguish **retrieval problems from generation problems**, which is critical when improving RAG systems.
-
----
-
-## Dataset
-
-The evaluation dataset is built from publicly available financial documents such as:
-
-* SEC EDGAR filings
-* Annual reports
-* Public financial statements
-
-A manually labeled evaluation set of approximately **50–100 questions** is created with:
-
-* Ground-truth answers
-* Expected numerical values
-* Source document
-* Supporting evidence spans
-* Question type
-* Difficulty
-* Multi-hop requirement
-
-Example annotation:
-
-```json
-{
-  "question": "What was revenue in 2024?",
-  "ground_truth": 391035,
-  "unit": "million USD",
-  "document": "company_10k_2024",
-  "source_section": "Consolidated Statements of Operations"
-}
-```
-
----
-
-## Technology Stack
-
-### Core
-
-* Python
-* FastAPI
-* LLM APIs / open-source LLMs
-* NumPy
-* Pandas
-
-### Retrieval
-
-* BM25
-* Vector embeddings
-* FAISS / Qdrant
-* Hybrid retrieval
-* Neural re-ranking
-
-### Document Processing
-
-* PDF parsing
-* HTML parsing
-* Table extraction
-* Metadata-aware chunking
-
-### Evaluation
-
-* Custom evaluation harness
-* Exact-match evaluation
-* Numeric tolerance evaluation
-* Hallucination detection
-* Retrieval metrics
-* Ablation studies
+For an in-depth engineering explanation of every subsystem, see [Architecture Deep Dive](docs/ARCHITECTURE_DEEP_DIVE.md).
 
 ---
 
@@ -383,50 +64,25 @@ Example annotation:
 
 ```text
 FinLens-Financial-Document-Intelligence-Analytics/
-│
+├── api/                  # FastAPI service (main.py, schemas, dependencies, routes)
+├── config/               # Centralized Pydantic settings & structured logging
+├── dashboard/            # Optional Streamlit analytics & QA dashboard
 ├── data/
-│   ├── raw/
-│   ├── processed/
-│   └── evaluation/
-│
-├── ingestion/
-│   ├── parser.py
-│   ├── table_extractor.py
-│   └── chunker.py
-│
-├── retrieval/
-│   ├── dense.py
-│   ├── bm25.py
-│   ├── hybrid.py
-│   └── reranker.py
-│
-├── generation/
-│   ├── query_decomposer.py
-│   └── generator.py
-│
-├── verification/
-│   ├── numeric_extractor.py
-│   ├── grounding.py
-│   └── abstention.py
-│
-├── evaluation/
-│   ├── metrics.py
-│   ├── benchmark.py
-│   ├── ablation.py
-│   └── error_analysis.py
-│
-├── api/
-│   └── main.py
-│
-├── experiments/
-│   ├── chunk_size/
-│   ├── retrieval/
-│   └── verifier/
-│
-├── notebooks/
-│
-├── tests/
-│
+│   ├── acquire_data.py   # Reproducible SEC EDGAR 10-K fetcher & PDF/HTML extractor
+│   ├── evaluation/       # Verified 60-question benchmark dataset & builder
+│   ├── raw/              # Sample report & downloaded SEC filings
+│   └── processed/        # Persisted FAISS, BM25, and parsed document registry
+├── docs/                 # Deep-dive technical documentation
+├── evaluation/           # Metrics, baselines, benchmark, ablations, calibration, error analysis
+├── experiments/          # Saved outputs for chunk_size, retrieval, verifier, query_decomposition
+├── generation/           # LLM client, prompts, query decomposer, structured generator
+├── ingestion/            # PDF/HTML parsers, table extractor, 5 chunking strategies, metadata
+├── reports/              # Benchmark/ablation JSON/CSV/Markdown reports & Matplotlib figures
+├── retrieval/            # Embeddings, FAISS/VectorStore, BM25, RRF hybrid, CrossEncoder reranker
+├── tests/                # 22 deterministic unit & API integration tests
+├── verification/         # Numeric extractor, unit normalizer, grounding, Python arithmetic, abstention
+├── .env.example
+├── main.py               # CLI workflow entrypoint
 ├── requirements.txt
 └── README.md
 ```
@@ -435,201 +91,130 @@ FinLens-Financial-Document-Intelligence-Analytics/
 
 ## Installation
 
-Clone the repository:
-
 ```bash
-git clone https://github.com/<your-username>/FinLens-Financial-Document-Intelligence-Analytics.git
-
+git clone https://github.com/Ashish-Rawal-047/FinLens-Financial-Document-Intelligence-Analytics.git
 cd FinLens-Financial-Document-Intelligence-Analytics
-```
 
-Create a virtual environment:
-
-```bash
 python -m venv .venv
-```
-
-Activate it on Windows:
-
-```bash
+# Windows:
 .venv\Scripts\activate
-```
+# Linux/macOS:
+# source .venv/bin/activate
 
-Activate it on Linux/macOS:
-
-```bash
-source .venv/bin/activate
-```
-
-Install dependencies:
-
-```bash
 pip install -r requirements.txt
-```
-
-Create the environment file:
-
-```bash
 cp .env.example .env
 ```
 
-Add the required API keys and configuration values.
+Edit `.env` to configure your LLM provider (`openai`, `openrouter`, `ollama`, or `local_fallback` for offline evaluation) and retrieval/confidence parameters.
 
 ---
 
-## Running the System
+## Execution Instructions
 
-Start the FastAPI server:
+### 1. Acquire Official SEC EDGAR 10-K Filings & Build Evaluation Dataset
+
+```bash
+python main.py --task acquire
+```
+
+Downloads the latest Form 10-K filings for Apple Inc. (`AAPL`), Microsoft Corporation (`MSFT`), and NVIDIA Corporation (`NVDA`) from SEC EDGAR, extracts aligned financial tables into clean HTML and PDF files, and builds the 60-question source-verified dataset at `data/evaluation/finlens_eval_dataset.json`.
+
+### 2. CLI Commands
+
+```bash
+# Ingest a financial PDF or HTML document
+python main.py --task ingest --file data/raw/sample_financial_report.html --company "Acme Financial Corp" --filing-type 10-K --fiscal-year 2024
+
+# Query the indexed documents with verification & abstention
+python main.py --task query --question "What was Apple's total net sales in 2024?"
+
+# Run the 3-baseline benchmark (outputs to reports/)
+python main.py --task benchmark
+
+# Run all 4 ablation experiments (outputs to experiments/ and reports/figures/)
+python main.py --task experiments
+```
+
+### 3. FastAPI Production Service
 
 ```bash
 uvicorn api.main:app --reload
 ```
 
-The API will be available locally at:
+- Interactive Swagger UI: `http://localhost:8000/docs`
+- Endpoints:
+  - `GET /health` — Service health, model backends, index stats
+  - `POST /documents/upload` — Upload & index PDF/HTML/TXT with size/type validation
+  - `GET /documents` & `GET /documents/{document_id}` — List documents and inspect extracted tables/sections
+  - `POST /retrieve` — Hybrid/Dense/BM25 retrieval with optional cross-encoder reranking
+  - `POST /query` — End-to-end Retrieve → Generate → Verify → Decide pipeline
+  - `POST /verify` — Standalone numerical claim verification against evidence
+  - `POST /evaluate` & `GET /metrics` — Trigger evaluation runs and read runtime telemetry
 
-```text
-http://localhost:8000
+#### API Example
+
+```bash
+curl -X POST http://localhost:8000/query \
+  -H "Content-Type: application/json" \
+  -d '{"question": "What was Apple total net sales in 2024?", "retrieval_mode": "hybrid"}'
 ```
 
-Interactive API documentation:
+### 4. Streamlit Dashboard (Optional)
 
-```text
-http://localhost:8000/docs
+```bash
+streamlit run dashboard/app.py
 ```
 
----
+### 5. Automated Tests
 
-## Example Pipeline
-
-```python
-question = """
-What was the percentage change in operating income
-between 2023 and 2024?
-"""
-
-# 1. Decompose question if necessary
-sub_queries = decompose_query(question)
-
-# 2. Retrieve evidence
-documents = hybrid_retriever.retrieve(sub_queries)
-
-# 3. Re-rank evidence
-context = reranker.rank(documents)
-
-# 4. Generate answer
-answer = generator.generate(question, context)
-
-# 5. Verify numerical claims
-verification = numeric_verifier.verify(answer, context)
-
-# 6. Decide whether to answer
-if verification.confidence < THRESHOLD:
-    return abstain()
-
-return answer
+```bash
+python -m pytest -v
 ```
 
 ---
 
-## Baselines
+## Benchmark & Experimental Results
 
-FinLens is evaluated against two baselines.
+Evaluated on the **60-question source-verified SEC EDGAR 2026 Form 10-K dataset** (`AAPL`, `MSFT`, `NVDA` — 48 answerable questions across direct lookups, table lookups, YoY comparisons, percentage calculations, and segment comparisons; 12 unanswerable/ambiguous questions) using `sentence-transformers/all-MiniLM-L6-v2`, `cross-encoder/ms-marco-MiniLM-L-6-v2`, and `local_fallback` extractive synthesis (`finlens-extractive-fallback-v1`):
 
-### LLM-Only
+### Baseline Comparison (`reports/benchmark_results.json`)
 
-```text
-Question → LLM → Answer
-```
+| System | Retrieval Recall | Coverage | Numeric Accuracy (All) | Answered Numeric Accuracy | Exact Match | Hallucination Rate | Abstention Recall | Mean E2E Latency (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Baseline 1: LLM Only** | 0.0000 | 1.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.08 |
+| **Baseline 2: Standard RAG** | 0.7917 | 1.0000 | 0.6042 | 0.6042 | 0.4583 | 0.1833 | 0.0000 | 39.14 |
+| **Proposed: FinLens** | **1.0000** | 0.6667 | **0.7292** | **0.8974** | **0.6250** | **0.0500** | **0.9167** | 127.01 |
 
-No retrieval or external evidence.
+- **Confidence Calibration**: ECE = `0.1435`, Brier Score = `0.1596`, Recommended Threshold = `0.65`.
+- **Error Analysis (`reports/error_analysis.json`)**: Standard RAG had `37` total failures (`10` retrieval failures, `27` generation hallucinations); FinLens reduced failures to `16` (`0` retrieval failures, `7` generation hallucinations, `9` conservative abstention errors).
 
-### Standard RAG
+### Ablation Highlights (`reports/ablation_results.json`)
 
-```text
-Question
-   ↓
-Embedding Retrieval
-   ↓
-Context
-   ↓
-LLM
-   ↓
-Answer
-```
+1. **Experiment 1 — Chunk Size & Strategy**: `metadata_aware (900/120)` achieved `1.0000` retrieval recall and `0.7292` numeric accuracy (`0.9167` abstention recall), outperforming `fixed (500/80)` (`0.8958` retrieval recall, `0.6667` numeric accuracy, `0.6667` abstention recall).
+2. **Experiment 2 — Retriever Ablation**: Retrieval recall progressed monotonically across `Dense` (`0.7917`) → `BM25` (`0.8542`) → `Hybrid RRF` (`0.9167`) → `Hybrid + CrossEncoder Reranker` (`0.9792`), lifting overall numeric accuracy from `0.5208` to `0.7292`.
+3. **Experiment 3 — Numeric Verifier & Abstention**: Adding verification and confidence-aware abstention to Hybrid RAG cut the hallucination rate from `0.1833` to `0.0500` while raising abstention recall from `0.0000` to `0.9167`.
+4. **Experiment 4 — Query Decomposition (19 Multi-Hop Questions)**: Adding `QueryDecomposer` raised multi-hop retrieval recall from `0.9444` to `1.0000`, improved answered numeric accuracy from `0.6364` to `0.7778`, and reduced multi-hop hallucination rate from `0.2727` to `0.2222`.
 
-### FinLens
+### Visualizations
 
-```text
-Question
-   ↓
-Query Decomposition
-   ↓
-Hybrid Retrieval
-   ↓
-Re-Ranking
-   ↓
-LLM
-   ↓
-Numeric Verification
-   ↓
-Confidence Gate
-   ↓
-Answer / Abstain
-```
-
-This allows the contribution of each component to be measured independently.
+- [Baseline Comparison](reports/figures/baseline_comparison.png)
+- [Confidence Calibration & Threshold Trade-off](reports/figures/confidence_calibration.png)
+- [Experiment 1: Chunk Size & Strategy](reports/figures/exp1_chunk_size.png)
+- [Experiment 2: Retriever Ablation](reports/figures/exp2_retriever_ablation.png)
+- [Experiment 3: Verifier & Abstention](reports/figures/exp3_verifier_ablation.png)
+- [Experiment 4: Query Decomposition](reports/figures/exp4_query_decomposition.png)
 
 ---
 
-## Key Research Questions
+## Limitations & Future Improvements
 
-The project investigates:
-
-1. Does hybrid retrieval outperform dense-only retrieval on financial documents?
-2. How much does re-ranking improve numerical QA?
-3. Does query decomposition improve multi-hop financial questions?
-4. How much can numeric grounding reduce hallucination rates?
-5. Can confidence-aware abstention improve reliability without rejecting too many correct answers?
-6. When a system produces an incorrect number, was the failure caused by retrieval, parsing, or generation?
-7. What trade-offs exist between accuracy, hallucination rate, latency, and inference cost?
-
----
-
-## Future Improvements
-
-Potential extensions include:
-
-* Citation-aware answer generation
-* Automated financial table understanding
-* Cross-document reasoning
-* Multi-company comparison
-* Temporal financial reasoning
-* Knowledge graph integration
-* More sophisticated confidence calibration
-* Streaming retrieval
-* Response caching
-* Batch inference
-* Distributed vector search
-* Evaluation on larger financial QA benchmarks
-
----
-
-## Why FinLens?
-
-Most RAG projects focus on:
-
-> **Retrieve → Generate**
-
-FinLens focuses on:
-
-> **Retrieve → Generate → Verify → Decide**
-
-The central idea is to make financial document QA **measurable, auditable, and reliability-aware**, rather than evaluating a RAG system solely by whether its answers sound convincing.
+- **Offline Generative Evaluation**: Benchmarks above were measured with the deterministic `local_fallback` synthesizer; configuring `FINLENS_LLM_PROVIDER=openai` (or `openrouter` / `ollama`) with an API key enables neural LLM benchmarking under identical verification and abstention gates.
+- **OCR for Scanned PDFs**: Current PDF ingestion targets text-native filings (`pdfplumber`/`PyMuPDF`); scanned image PDFs require adding an OCR pre-processing stage.
+- **Additional Accounting Formulas**: Future extensions include automated balance-sheet identity checks (`Assets = Liabilities + Equity`), multi-company cross-filing normalization, and distributed Qdrant indexing.
 
 ---
 
 ## Author
 
-**Ashish Rawal**
-
-Built as a project exploring **LLMs, information retrieval, financial data analytics, and reliable AI systems**.
+**Ashish Rawal**  
+Built as an end-to-end engineering exploration of **reliability-oriented RAG, information retrieval, numerical grounding, and financial NLP**.

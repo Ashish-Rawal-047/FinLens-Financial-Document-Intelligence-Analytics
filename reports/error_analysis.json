@@ -1,0 +1,228 @@
+{
+  "system_name": "Proposed: FinLens",
+  "total_examples": 60,
+  "total_failures": 16,
+  "primary_counts": {
+    "generation_hallucination": 7,
+    "abstention_error": 9
+  },
+  "sub_category_counts": {
+    "unsupported_generation": 2,
+    "arithmetic_error": 4,
+    "incorrect_abstention": 9,
+    "confidence_calibration_failure": 1
+  },
+  "cases": [
+    {
+      "question_id": "q24",
+      "question": "What was NVIDIA's total revenue in fiscal year 2026?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "unsupported_generation",
+      "details": "Correct evidence retrieved, but generator produced an incorrect numerical claim.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        215938.0
+      ],
+      "predicted_answer": "Based on the retrieved filing, Total operating expenses in 2026 was $23,076 [nvda_10k_2026_clean_ad69dd5e_p2_c0003]."
+    },
+    {
+      "question_id": "q25",
+      "question": "What was NVIDIA's total revenue in fiscal year 2025?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "unsupported_generation",
+      "details": "Correct evidence retrieved, but generator produced an incorrect numerical claim.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        130497.0
+      ],
+      "predicted_answer": "Based on the retrieved filing, Current assets Total assets in 2025 was $111,601 million [nvda_10k_2026_clean_ad69dd5e_p4_c0006]."
+    },
+    {
+      "question_id": "q31",
+      "question": "What was Apple's total net sales in 2025 compared with 2024?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "arithmetic_error",
+      "details": "Evidence retrieved, but derived calculation or comparison was inaccurate.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        416161.0,
+        391035.0
+      ],
+      "predicted_answer": "Total net sales in 2025 was $416,161 million compared with $391,035 million in 2024, a change of +25,126.00 million (+6.43%) [aapl_10k_2026_clean_fb9909e8_p2_c0003]."
+    },
+    {
+      "question_id": "q32",
+      "question": "What percentage did Apple's operating income change between 2024 and 2025?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "arithmetic_error",
+      "details": "Evidence retrieved, but derived calculation or comparison was inaccurate.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        7.98
+      ],
+      "predicted_answer": "Total operating expenses changed by 8.15% between 2024 and 2025, moving from $57,467 million in 2024 to $62,151 million in 2025 [aapl_10k_2026_clean_fb9909e8_p5_c0008]."
+    },
+    {
+      "question_id": "q33",
+      "question": "What was the percentage change in Apple's operating income between 2025 and 2026?",
+      "primary_category": "abstention_error",
+      "sub_category": "incorrect_abstention",
+      "details": "Required evidence was retrieved, yet system abstained (confidence=0.59).",
+      "sufficient_evidence": true,
+      "system_status": "abstained",
+      "expected_values": [
+        18.8
+      ],
+      "predicted_answer": ""
+    },
+    {
+      "question_id": "q36",
+      "question": "What was the percentage change in Apple's R&D expenses between 2025 and 2026?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "arithmetic_error",
+      "details": "Evidence retrieved, but derived calculation or comparison was inaccurate.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        32.46
+      ],
+      "predicted_answer": "Total operating expenses changed by 21.54% between 2025 and 2026, moving from $62,151 million in 2025 to $75,539 million in 2026 [aapl_10k_2026_clean_fb9909e8_p5_c0008]."
+    },
+    {
+      "question_id": "q37",
+      "question": "What was Apple's net income in 2026 compared with 2025?",
+      "primary_category": "abstention_error",
+      "sub_category": "incorrect_abstention",
+      "details": "Required evidence was retrieved, yet system abstained (confidence=0.61).",
+      "sufficient_evidence": true,
+      "system_status": "abstained",
+      "expected_values": [
+        132175.0,
+        112010.0
+      ],
+      "predicted_answer": ""
+    },
+    {
+      "question_id": "q38",
+      "question": "What was the percentage change in Microsoft's total revenue between 2025 and 2026?",
+      "primary_category": "abstention_error",
+      "sub_category": "incorrect_abstention",
+      "details": "Required evidence was retrieved, yet system abstained (confidence=0.53).",
+      "sufficient_evidence": true,
+      "system_status": "abstained",
+      "expected_values": [
+        17.79
+      ],
+      "predicted_answer": ""
+    },
+    {
+      "question_id": "q39",
+      "question": "What was the percentage change in Microsoft's operating income between 2025 and 2026?",
+      "primary_category": "abstention_error",
+      "sub_category": "incorrect_abstention",
+      "details": "Required evidence was retrieved, yet system abstained (confidence=0.52).",
+      "sufficient_evidence": true,
+      "system_status": "abstained",
+      "expected_values": [
+        20.78
+      ],
+      "predicted_answer": ""
+    },
+    {
+      "question_id": "q40",
+      "question": "What was Microsoft's net income in 2026 compared with 2024?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "arithmetic_error",
+      "details": "Evidence retrieved, but derived calculation or comparison was inaccurate.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        133749.0,
+        88136.0
+      ],
+      "predicted_answer": "Operations Net income in 2026 was $133,749 million compared with $88,136 million in 2024, a change of +45,613.00 million (+51.75%) [msft_10k_2026_clean_35b89bb3_p5_c0009]."
+    },
+    {
+      "question_id": "q44",
+      "question": "What was NVIDIA's net income in 2026 compared with 2025?",
+      "primary_category": "abstention_error",
+      "sub_category": "incorrect_abstention",
+      "details": "Required evidence was retrieved, yet system abstained (confidence=0.51).",
+      "sufficient_evidence": true,
+      "system_status": "abstained",
+      "expected_values": [
+        120067.0,
+        72880.0
+      ],
+      "predicted_answer": ""
+    },
+    {
+      "question_id": "q45",
+      "question": "Which Apple geographic segment contributed the largest increase in net sales between 2025 and 2026, and by how much?",
+      "primary_category": "abstention_error",
+      "sub_category": "incorrect_abstention",
+      "details": "Required evidence was retrieved, yet system abstained (confidence=0.57).",
+      "sufficient_evidence": true,
+      "system_status": "abstained",
+      "expected_values": [
+        19730.0
+      ],
+      "predicted_answer": ""
+    },
+    {
+      "question_id": "q46",
+      "question": "Which Apple product or service category contributed the largest increase in net sales between 2025 and 2026, and by how much?",
+      "primary_category": "abstention_error",
+      "sub_category": "incorrect_abstention",
+      "details": "Required evidence was retrieved, yet system abstained (confidence=0.58).",
+      "sufficient_evidence": true,
+      "system_status": "abstained",
+      "expected_values": [
+        44512.0
+      ],
+      "predicted_answer": ""
+    },
+    {
+      "question_id": "q47",
+      "question": "Which Microsoft business segment contributed the largest increase in revenue between 2025 and 2026, and by how much?",
+      "primary_category": "abstention_error",
+      "sub_category": "incorrect_abstention",
+      "details": "Required evidence was retrieved, yet system abstained (confidence=0.46).",
+      "sufficient_evidence": true,
+      "system_status": "abstained",
+      "expected_values": [
+        31526.0
+      ],
+      "predicted_answer": ""
+    },
+    {
+      "question_id": "q48",
+      "question": "What was Microsoft's Productivity and Business Processes operating income in 2026 compared with 2025?",
+      "primary_category": "abstention_error",
+      "sub_category": "incorrect_abstention",
+      "details": "Required evidence was retrieved, yet system abstained (confidence=0.51).",
+      "sufficient_evidence": true,
+      "system_status": "abstained",
+      "expected_values": [
+        83879.0,
+        69773.0
+      ],
+      "predicted_answer": ""
+    },
+    {
+      "question_id": "q51",
+      "question": "What was Apple's total revenue in Q3 2025?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "confidence_calibration_failure",
+      "details": "System answered unanswerable/ambiguous question (missing_evidence) with confidence 0.68 instead of abstaining.",
+      "sufficient_evidence": false,
+      "system_status": "answered",
+      "expected_values": [],
+      "predicted_answer": "Based on the retrieved filing, Portion of total net sales that was included in deferred revenue as of the beginning of the period in 2025 was $8,229 million [aapl_10k_2026_clean_fb9909e8_p8_c0016]."
+    }
+  ]
+}

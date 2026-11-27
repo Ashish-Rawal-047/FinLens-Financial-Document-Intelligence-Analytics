@@ -1,0 +1,23 @@
+{
+  "apple": {
+    "company_name": "Apple Inc.",
+    "ticker": "AAPL",
+    "fiscal_year": "2026",
+    "clean_html": "data\\raw\\aapl_10k_2026_clean.html",
+    "pdf": "data\\raw\\aapl_10k_2026.pdf"
+  },
+  "microsoft": {
+    "company_name": "Microsoft Corporation",
+    "ticker": "MSFT",
+    "fiscal_year": "2026",
+    "clean_html": "data\\raw\\msft_10k_2026_clean.html",
+    "pdf": "data\\raw\\msft_10k_2026.pdf"
+  },
+  "nvidia": {
+    "company_name": "NVIDIA Corporation",
+    "ticker": "NVDA",
+    "fiscal_year": "2026",
+    "clean_html": "data\\raw\\nvda_10k_2026_clean.html",
+    "pdf": "data\\raw\\nvda_10k_2026.pdf"
+  }
+}

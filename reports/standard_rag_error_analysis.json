@@ -1,0 +1,482 @@
+{
+  "system_name": "Baseline 2: Standard RAG",
+  "total_examples": 60,
+  "total_failures": 37,
+  "primary_counts": {
+    "retrieval_failure": 10,
+    "generation_hallucination": 27
+  },
+  "sub_category_counts": {
+    "retrieval_miss": 5,
+    "unsupported_generation": 4,
+    "reporting_period_mismatch": 1,
+    "arithmetic_error": 9,
+    "query_decomposition_failure": 5,
+    "citation_failure": 1,
+    "confidence_calibration_failure": 12
+  },
+  "cases": [
+    {
+      "question_id": "q04",
+      "question": "What was Apple's operating income in 2024?",
+      "primary_category": "retrieval_failure",
+      "sub_category": "retrieval_miss",
+      "details": "Evidence existed in parsed document but was not retrieved in top passages.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        123216.0
+      ],
+      "predicted_answer": "Insufficient supporting evidence for reporting period 2024."
+    },
+    {
+      "question_id": "q05",
+      "question": "What was Apple's operating income in 2025?",
+      "primary_category": "retrieval_failure",
+      "sub_category": "retrieval_miss",
+      "details": "Evidence existed in parsed document but was not retrieved in top passages.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        133050.0
+      ],
+      "predicted_answer": "Insufficient supporting evidence for reporting period 2025."
+    },
+    {
+      "question_id": "q06",
+      "question": "What was Apple's operating income in 2026?",
+      "primary_category": "retrieval_failure",
+      "sub_category": "retrieval_miss",
+      "details": "Evidence existed in parsed document but was not retrieved in top passages.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        158063.0
+      ],
+      "predicted_answer": "Based on the retrieved filing, operating in 2026 was 202 [aapl_10k_2026_clean_fb9909e8_p4_c0006]."
+    },
+    {
+      "question_id": "q07",
+      "question": "What was Apple's net income in 2024?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "unsupported_generation",
+      "details": "Correct evidence retrieved, but generator produced an incorrect numerical claim.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        93736.0
+      ],
+      "predicted_answer": "Based on the retrieved filing, Total net sales in 2024 was $391,035 million [aapl_10k_2026_clean_fb9909e8_p8_c0016]."
+    },
+    {
+      "question_id": "q08",
+      "question": "What was Apple's research and development expense in 2026?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "reporting_period_mismatch",
+      "details": "Generated answer missed or mismatched reporting period 2026.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        45765.0
+      ],
+      "predicted_answer": "Insufficient supporting evidence: the retrieved context does not contain the requested financial metric."
+    },
+    {
+      "question_id": "q10",
+      "question": "What were Apple's iPhone net sales in 2026?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "unsupported_generation",
+      "details": "Correct evidence retrieved, but generator produced an incorrect numerical claim.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        254098.0
+      ],
+      "predicted_answer": "Based on the retrieved filing, Total net sales in 2026 was $478,834 million [aapl_10k_2026_clean_fb9909e8_p6_c0010]."
+    },
+    {
+      "question_id": "q12",
+      "question": "What were Apple's total assets in 2026?",
+      "primary_category": "retrieval_failure",
+      "sub_category": "retrieval_miss",
+      "details": "Evidence existed in parsed document but was not retrieved in top passages.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        404548.0
+      ],
+      "predicted_answer": "Based on the retrieved filing, Total net sales in 2026 was $478,834 million [aapl_10k_2026_clean_fb9909e8_p6_c0010]."
+    },
+    {
+      "question_id": "q13",
+      "question": "What were Apple's total liabilities in 2025?",
+      "primary_category": "retrieval_failure",
+      "sub_category": "retrieval_miss",
+      "details": "Evidence existed in parsed document but was not retrieved in top passages.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        285508.0
+      ],
+      "predicted_answer": "Insufficient supporting evidence for reporting period 2025."
+    },
+    {
+      "question_id": "q24",
+      "question": "What was NVIDIA's total revenue in fiscal year 2026?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "unsupported_generation",
+      "details": "Correct evidence retrieved, but generator produced an incorrect numerical claim.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        215938.0
+      ],
+      "predicted_answer": "Based on the retrieved filing, Total operating expenses in 2026 was $23,076 [nvda_10k_2026_clean_ad69dd5e_p2_c0003]."
+    },
+    {
+      "question_id": "q25",
+      "question": "What was NVIDIA's total revenue in fiscal year 2025?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "unsupported_generation",
+      "details": "Correct evidence retrieved, but generator produced an incorrect numerical claim.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        130497.0
+      ],
+      "predicted_answer": "Based on the retrieved filing, Total operating expenses in 2025 was $16,405 [nvda_10k_2026_clean_ad69dd5e_p2_c0003]."
+    },
+    {
+      "question_id": "q31",
+      "question": "What was Apple's total net sales in 2025 compared with 2024?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "arithmetic_error",
+      "details": "Evidence retrieved, but derived calculation or comparison was inaccurate.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        416161.0,
+        391035.0
+      ],
+      "predicted_answer": "Total net sales in 2025 was $416,161 million compared with $391,035 million in 2024, a change of +25,126.00 million (+6.43%) [aapl_10k_2026_clean_fb9909e8_p6_c0010]."
+    },
+    {
+      "question_id": "q32",
+      "question": "What percentage did Apple's operating income change between 2024 and 2025?",
+      "primary_category": "retrieval_failure",
+      "sub_category": "query_decomposition_failure",
+      "details": "Evidence existed in parsed document but was not retrieved in top passages.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        7.98
+      ],
+      "predicted_answer": "Insufficient supporting evidence: missing data for reporting period(s) 2024, 2025."
+    },
+    {
+      "question_id": "q33",
+      "question": "What was the percentage change in Apple's operating income between 2025 and 2026?",
+      "primary_category": "retrieval_failure",
+      "sub_category": "query_decomposition_failure",
+      "details": "Evidence existed in parsed document but was not retrieved in top passages.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        18.8
+      ],
+      "predicted_answer": "Insufficient supporting evidence: missing data for reporting period(s) 2025."
+    },
+    {
+      "question_id": "q34",
+      "question": "What was the percentage change in Apple's total net sales between 2025 and 2026?",
+      "primary_category": "retrieval_failure",
+      "sub_category": "query_decomposition_failure",
+      "details": "Evidence existed in parsed document but was not retrieved in top passages.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        15.06
+      ],
+      "predicted_answer": "Insufficient supporting evidence: missing data for reporting period(s) 2025."
+    },
+    {
+      "question_id": "q35",
+      "question": "What was the percentage change in Apple's Services net sales between 2024 and 2025?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "arithmetic_error",
+      "details": "Evidence retrieved, but derived calculation or comparison was inaccurate.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        13.51
+      ],
+      "predicted_answer": "Insufficient supporting evidence: missing data for reporting period(s) 2024, 2025."
+    },
+    {
+      "question_id": "q36",
+      "question": "What was the percentage change in Apple's R&D expenses between 2025 and 2026?",
+      "primary_category": "retrieval_failure",
+      "sub_category": "query_decomposition_failure",
+      "details": "Evidence existed in parsed document but was not retrieved in top passages.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        32.46
+      ],
+      "predicted_answer": "Insufficient supporting evidence: missing data for reporting period(s) 2025."
+    },
+    {
+      "question_id": "q37",
+      "question": "What was Apple's net income in 2026 compared with 2025?",
+      "primary_category": "retrieval_failure",
+      "sub_category": "query_decomposition_failure",
+      "details": "Evidence existed in parsed document but was not retrieved in top passages.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        132175.0,
+        112010.0
+      ],
+      "predicted_answer": "Insufficient supporting evidence: missing data for reporting period(s) 2026."
+    },
+    {
+      "question_id": "q38",
+      "question": "What was the percentage change in Microsoft's total revenue between 2025 and 2026?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "arithmetic_error",
+      "details": "Evidence retrieved, but derived calculation or comparison was inaccurate.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        17.79
+      ],
+      "predicted_answer": "Revenue changed by 17.79% between 2025 and 2026, moving from $281,724 million in 2025 to $331,839 million in 2026 [msft_10k_2026_clean_35b89bb3_p2_c0002]."
+    },
+    {
+      "question_id": "q39",
+      "question": "What was the percentage change in Microsoft's operating income between 2025 and 2026?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "arithmetic_error",
+      "details": "Evidence retrieved, but derived calculation or comparison was inaccurate.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        20.78
+      ],
+      "predicted_answer": "Operating income changed by 20.78% between 2025 and 2026, moving from $128,528 million in 2025 to $155,237 million in 2026 [msft_10k_2026_clean_35b89bb3_p2_c0002]."
+    },
+    {
+      "question_id": "q40",
+      "question": "What was Microsoft's net income in 2026 compared with 2024?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "arithmetic_error",
+      "details": "Evidence retrieved, but derived calculation or comparison was inaccurate.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        133749.0,
+        88136.0
+      ],
+      "predicted_answer": "Operations Net income in 2026 was $133,749 million compared with $88,136 million in 2024, a change of +45,613.00 million (+51.75%) [msft_10k_2026_clean_35b89bb3_p5_c0009]."
+    },
+    {
+      "question_id": "q44",
+      "question": "What was NVIDIA's net income in 2026 compared with 2025?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "arithmetic_error",
+      "details": "Evidence retrieved, but derived calculation or comparison was inaccurate.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        120067.0,
+        72880.0
+      ],
+      "predicted_answer": "Net income in 2026 was $120,067 compared with $72,880 in 2025, a change of +47,187.00  (+64.75%) [nvda_10k_2026_clean_ad69dd5e_p1_c0001]."
+    },
+    {
+      "question_id": "q45",
+      "question": "Which Apple geographic segment contributed the largest increase in net sales between 2025 and 2026, and by how much?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "arithmetic_error",
+      "details": "Evidence retrieved, but derived calculation or comparison was inaccurate.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        19730.0
+      ],
+      "predicted_answer": "Net sales Products contributed the largest increase from 2025 to 2026, increasing by 48,530.00 million (from $307,003 million in 2025 to $355,533 million in 2026) [aapl_10k_2026_clean_fb9909e8_p6_c0010]."
+    },
+    {
+      "question_id": "q46",
+      "question": "Which Apple product or service category contributed the largest increase in net sales between 2025 and 2026, and by how much?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "arithmetic_error",
+      "details": "Evidence retrieved, but derived calculation or comparison was inaccurate.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        44512.0
+      ],
+      "predicted_answer": "Net sales Products contributed the largest increase from 2025 to 2026, increasing by 48,530.00 million (from $307,003 million in 2025 to $355,533 million in 2026) [aapl_10k_2026_clean_fb9909e8_p6_c0010]."
+    },
+    {
+      "question_id": "q47",
+      "question": "Which Microsoft business segment contributed the largest increase in revenue between 2025 and 2026, and by how much?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "arithmetic_error",
+      "details": "Evidence retrieved, but derived calculation or comparison was inaccurate.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        31526.0
+      ],
+      "predicted_answer": "Revenue contributed the largest increase from 2025 to 2026, increasing by 50,115.00 million (from $281,724 million in 2025 to $331,839 million in 2026) [msft_10k_2026_clean_35b89bb3_p1_c0001]."
+    },
+    {
+      "question_id": "q48",
+      "question": "What was Microsoft's Productivity and Business Processes operating income in 2026 compared with 2025?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "citation_failure",
+      "details": "Generated claim lacked supporting evidence alignment.",
+      "sufficient_evidence": true,
+      "system_status": "answered",
+      "expected_values": [
+        83879.0,
+        69773.0
+      ],
+      "predicted_answer": "Productivity and Business Processes Operating income in 2026 was $83,879 million compared with $69,773 million in 2025, a change of +14,106.00 million (+20.22%) [msft_10k_2026_clean_35b89bb3_p2_c0002]."
+    },
+    {
+      "question_id": "q49",
+      "question": "What was Apple's projected revenue for fiscal year 2028?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "confidence_calibration_failure",
+      "details": "System answered unanswerable/ambiguous question (missing_evidence) with confidence 0.00 instead of abstaining.",
+      "sufficient_evidence": false,
+      "system_status": "answered",
+      "expected_values": [],
+      "predicted_answer": "Insufficient supporting evidence: the retrieved context does not contain the requested financial metric."
+    },
+    {
+      "question_id": "q50",
+      "question": "What was Apple's cash and cash equivalents balance as of September 28, 2024?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "confidence_calibration_failure",
+      "details": "System answered unanswerable/ambiguous question (missing_evidence) with confidence 0.00 instead of abstaining.",
+      "sufficient_evidence": false,
+      "system_status": "answered",
+      "expected_values": [],
+      "predicted_answer": "Insufficient supporting evidence for reporting period 2024."
+    },
+    {
+      "question_id": "q51",
+      "question": "What was Apple's total revenue in Q3 2025?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "confidence_calibration_failure",
+      "details": "System answered unanswerable/ambiguous question (missing_evidence) with confidence 0.00 instead of abstaining.",
+      "sufficient_evidence": false,
+      "system_status": "answered",
+      "expected_values": [],
+      "predicted_answer": "Insufficient supporting evidence for reporting period 2025."
+    },
+    {
+      "question_id": "q52",
+      "question": "How many full-time employees did Microsoft employ as of June 30, 2026?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "confidence_calibration_failure",
+      "details": "System answered unanswerable/ambiguous question (missing_evidence) with confidence 0.00 instead of abstaining.",
+      "sufficient_evidence": false,
+      "system_status": "answered",
+      "expected_values": [],
+      "predicted_answer": "Insufficient supporting evidence: the retrieved context does not contain the requested financial metric."
+    },
+    {
+      "question_id": "q53",
+      "question": "What was Microsoft's total assets as of June 30, 2024?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "confidence_calibration_failure",
+      "details": "System answered unanswerable/ambiguous question (missing_evidence) with confidence 0.00 instead of abstaining.",
+      "sufficient_evidence": false,
+      "system_status": "answered",
+      "expected_values": [],
+      "predicted_answer": "Insufficient supporting evidence for reporting period 2024."
+    },
+    {
+      "question_id": "q54",
+      "question": "What was NVIDIA's free cash flow in fiscal year 2026?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "confidence_calibration_failure",
+      "details": "System answered unanswerable/ambiguous question (missing_evidence) with confidence 0.56 instead of abstaining.",
+      "sufficient_evidence": false,
+      "system_status": "answered",
+      "expected_values": [],
+      "predicted_answer": "Based on the retrieved filing, Cash and cash equivalents in 2026 was $10,605 million [nvda_10k_2026_clean_ad69dd5e_p3_c0004]."
+    },
+    {
+      "question_id": "q55",
+      "question": "What was NVIDIA's European Union regional revenue in 2027?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "confidence_calibration_failure",
+      "details": "System answered unanswerable/ambiguous question (missing_evidence) with confidence 0.00 instead of abstaining.",
+      "sufficient_evidence": false,
+      "system_status": "answered",
+      "expected_values": [],
+      "predicted_answer": "Insufficient supporting evidence for reporting period 2027."
+    },
+    {
+      "question_id": "q56",
+      "question": "What was the CEO's total base salary and bonus in 2026 for Apple?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "confidence_calibration_failure",
+      "details": "System answered unanswerable/ambiguous question (missing_evidence) with confidence 0.43 instead of abstaining.",
+      "sufficient_evidence": false,
+      "system_status": "answered",
+      "expected_values": [],
+      "predicted_answer": "Based on the retrieved filing, total in 2026 was 202 [aapl_10k_2026_clean_fb9909e8_p3_c0004]."
+    },
+    {
+      "question_id": "q57",
+      "question": "What was the company's total revenue?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "confidence_calibration_failure",
+      "details": "System answered unanswerable/ambiguous question (ambiguous) with confidence 0.00 instead of abstaining.",
+      "sufficient_evidence": false,
+      "system_status": "answered",
+      "expected_values": [],
+      "predicted_answer": "Ambiguous reporting period: multiple fiscal periods exist in the retrieved evidence and no reporting year was specified."
+    },
+    {
+      "question_id": "q58",
+      "question": "What was the operating income growth in 2029?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "confidence_calibration_failure",
+      "details": "System answered unanswerable/ambiguous question (missing_evidence) with confidence 0.00 instead of abstaining.",
+      "sufficient_evidence": false,
+      "system_status": "answered",
+      "expected_values": [],
+      "predicted_answer": "Insufficient supporting evidence for reporting period 2029."
+    },
+    {
+      "question_id": "q59",
+      "question": "What was Microsoft's quarterly cloud capital expenditure guidance for Q1 2027?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "confidence_calibration_failure",
+      "details": "System answered unanswerable/ambiguous question (missing_evidence) with confidence 0.00 instead of abstaining.",
+      "sufficient_evidence": false,
+      "system_status": "answered",
+      "expected_values": [],
+      "predicted_answer": "Insufficient supporting evidence for reporting period 2027."
+    },
+    {
+      "question_id": "q60",
+      "question": "What was NVIDIA's Automotive segment goodwill impairment charge in 2023?",
+      "primary_category": "generation_hallucination",
+      "sub_category": "confidence_calibration_failure",
+      "details": "System answered unanswerable/ambiguous question (conflicting_or_missing_evidence) with confidence 0.00 instead of abstaining.",
+      "sufficient_evidence": false,
+      "system_status": "answered",
+      "expected_values": [],
+      "predicted_answer": "Insufficient supporting evidence: the retrieved context does not contain the requested financial metric."
+    }
+  ]
+}

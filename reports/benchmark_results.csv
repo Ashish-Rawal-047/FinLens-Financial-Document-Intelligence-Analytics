@@ -1,0 +1,4 @@
+system_name,total_questions,answerable_questions,unanswerable_questions,answered_count,abstained_count,answer_coverage,numeric_accuracy,answered_numeric_accuracy,exact_match,numeric_tolerance_accuracy,hallucination_rate,abstention_precision,abstention_recall,retrieval_recall,mean_retrieval_latency_ms,mean_rerank_latency_ms,mean_generation_latency_ms,mean_verification_latency_ms,mean_end_to_end_latency_ms,p95_end_to_end_latency_ms,total_prompt_tokens,total_completion_tokens,total_tokens,total_estimated_cost_usd
+Baseline 1: LLM Only,60,48,12,60,0,1.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.02,0.03,0.08,0.09,2699,1320,4019,
+Baseline 2: Standard RAG,60,48,12,60,0,1.0,0.6042,0.6042,0.4583,0.6042,0.1833,1.0,0.0,0.7917,17.26,0.0,3.54,17.48,39.14,81.2,64429,2531,66960,
+Proposed: FinLens,60,48,12,40,20,0.6667,0.7292,0.8974,0.625,0.7292,0.05,0.55,0.9167,1.0,6.13,92.07,4.22,23.51,127.01,158.23,81865,3007,84872,
